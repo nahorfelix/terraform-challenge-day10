@@ -87,8 +87,3 @@ terraform destroy
 
 ---
 
-## Repo
-
-**https://github.com/nahorfelix/terraform-challenge-day10**
-
-Personal notes and submission drafts stay local; anything matching `SUBMISSION*.md` / `LOCAL-*.md` is gitignored by design.
