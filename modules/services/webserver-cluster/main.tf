@@ -29,7 +29,7 @@ data "aws_ami" "amazon_linux" {
   }
 }
 
-resource "aws_launch_template" "example" {
+resource "aws_launch_template" "node" {
   name_prefix   = "${var.cluster_name}-lt-"
   image_id      = data.aws_ami.amazon_linux.id
   instance_type = local.effective_instance_type
@@ -54,17 +54,17 @@ resource "aws_launch_template" "example" {
   }
 }
 
-resource "aws_autoscaling_group" "example" {
+resource "aws_autoscaling_group" "web" {
   name                = "${var.cluster_name}-asg"
   vpc_zone_identifier = data.aws_subnets.default.ids
-  target_group_arns   = [aws_lb_target_group.asg.arn]
+  target_group_arns   = [aws_lb_target_group.http.arn]
   health_check_type   = "ELB"
 
   min_size = var.min_size
   max_size = var.max_size
 
   launch_template {
-    id      = aws_launch_template.example.id
+    id      = aws_launch_template.node.id
     version = "$Latest"
   }
 
@@ -136,7 +136,7 @@ resource "aws_security_group_rule" "alb" {
   cidr_blocks              = lookup(each.value, "cidr_blocks", null)
 }
 
-resource "aws_lb" "example" {
+resource "aws_lb" "public" {
   name               = "${var.cluster_name}-alb"
   load_balancer_type = "application"
   subnets            = data.aws_subnets.default.ids
@@ -144,17 +144,17 @@ resource "aws_lb" "example" {
 }
 
 resource "aws_lb_listener" "http" {
-  load_balancer_arn = aws_lb.example.arn
+  load_balancer_arn = aws_lb.public.arn
   port              = "80"
   protocol          = "HTTP"
 
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.asg.arn
+    target_group_arn = aws_lb_target_group.http.arn
   }
 }
 
-resource "aws_lb_target_group" "asg" {
+resource "aws_lb_target_group" "http" {
   name     = "${var.cluster_name}-tg"
   port     = var.server_port
   protocol = "HTTP"
@@ -180,7 +180,7 @@ resource "aws_autoscaling_policy" "scaling" {
   scaling_adjustment     = each.value.scaling_adjustment
   adjustment_type        = "ChangeInCapacity"
   cooldown               = 300
-  autoscaling_group_name = aws_autoscaling_group.example.name
+  autoscaling_group_name = aws_autoscaling_group.web.name
 }
 
 resource "aws_cloudwatch_metric_alarm" "cpu" {
@@ -198,6 +198,6 @@ resource "aws_cloudwatch_metric_alarm" "cpu" {
   alarm_actions       = [aws_autoscaling_policy.scaling[each.value.policy_key].arn]
 
   dimensions = {
-    AutoScalingGroupName = aws_autoscaling_group.example.name
+    AutoScalingGroupName = aws_autoscaling_group.web.name
   }
 }

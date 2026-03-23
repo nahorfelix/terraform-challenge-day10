@@ -1,35 +1,35 @@
 output "alb_dns_name" {
-  value       = aws_lb.example.dns_name
+  value       = aws_lb.public.dns_name
   description = "The domain name of the load balancer"
 }
 
 output "alb_arn" {
-  value       = aws_lb.example.arn
+  value       = aws_lb.public.arn
   description = "The ARN of the load balancer"
 }
 
 output "alb_zone_id" {
-  value       = aws_lb.example.zone_id
+  value       = aws_lb.public.zone_id
   description = "The hosted zone ID of the load balancer"
 }
 
 output "asg_name" {
-  value       = aws_autoscaling_group.example.name
+  value       = aws_autoscaling_group.web.name
   description = "The name of the Auto Scaling Group"
 }
 
 output "asg_arn" {
-  value       = aws_autoscaling_group.example.arn
+  value       = aws_autoscaling_group.web.arn
   description = "The ARN of the Auto Scaling Group"
 }
 
 output "launch_template_id" {
-  value       = aws_launch_template.example.id
+  value       = aws_launch_template.node.id
   description = "The ID of the launch template"
 }
 
 output "target_group_arn" {
-  value       = aws_lb_target_group.asg.arn
+  value       = aws_lb_target_group.http.arn
   description = "The ARN of the target group"
 }
 
