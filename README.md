@@ -1,18 +1,35 @@
-# Day 10: Terraform Loops and Conditionals
+# Day 10 — Terraform loops & conditionals
 
-This repo is **Day 10** of the 30-Day Terraform Challenge: `count`, `for_each`, `for` expressions, and conditionals applied to a real **webserver cluster** module plus small **IAM examples**.
+**30-Day Terraform Challenge · March 2026**
 
-## What’s inside
+I spent this day on `count`, `for_each`, `for` expressions, and conditionals—then refactored my webserver cluster module so repeated blocks disappear and optional pieces (autoscaling) actually stay out of the graph when they’re off.
 
-| Path | Purpose |
+---
+
+## What I shipped
+
+| Path | Notes |
 |------|--------|
-| `modules/services/webserver-cluster/` | Refactored cluster: `for_each` SG rules & scaling, `locals` for instance sizing |
-| `live/dev/services/webserver-cluster/` | Dev: `environment = "dev"`, autoscaling **on** |
-| `live/production/services/webserver-cluster/` | Prod: `environment = "production"`, autoscaling **off** |
-| `examples/count-pitfall/` | IAM users with `count` — shows **list index** danger |
-| `examples/for-each-iam/` | IAM users with `for_each` **set** + **map**, `for` outputs |
+| `modules/services/webserver-cluster/` | `for_each` on security group rules and on scaling policy / alarm maps; `locals` for instance size by `environment`; outputs built with `for` |
+| `live/dev/services/webserver-cluster/` | Dev stack, autoscaling enabled |
+| `live/production/services/webserver-cluster/` | Production stack, autoscaling disabled, larger default instance type |
+| `labs/iam-count-list/` | IAM users driven by `count` + `length(list)` — shows why list order bites |
+| `labs/iam-for-each/` | Same idea with `for_each` on `toset(list)` plus a tagged user map |
 
-## Quick commands (VS Code terminal)
+---
+
+## VS Code setup I use
+
+- **Folder:** open `terraform-challenge-day10` as the workspace root so paths in `live/` and `modules/` resolve cleanly.
+- **Terminal:** integrated terminal (`` Ctrl+` ``) — PowerShell on Windows is fine; I run all `terraform` commands from the specific stack directory.
+- **Extensions:** HashiCorp Terraform (syntax, `terraform validate` integration), optional AWS Toolkit if I’m jumping to the console.
+- **Format:** from repo root, `terraform fmt -recursive` before commits.
+
+---
+
+## Running the webserver stacks
+
+**Dev (us-east-1, autoscaling on):**
 
 ```powershell
 cd C:\Users\felix\terraform-challenge-day10\live\dev\services\webserver-cluster
@@ -21,15 +38,9 @@ terraform validate
 terraform plan
 ```
 
-Toggle autoscaling in that folder’s `main.tf` (`enable_autoscaling = false`), then:
+Flip `enable_autoscaling` to `false` in that `main.tf`, run `terraform plan` again, and the scaling policies / CPU alarms drop out—that’s the conditional map pattern in `locals.tf` doing its job.
 
-```powershell
-terraform plan
-```
-
-Compare: with `false`, scaling policies and CPU alarms should **disappear** from the plan.
-
-Production root:
+**Production:**
 
 ```powershell
 cd C:\Users\felix\terraform-challenge-day10\live\production\services\webserver-cluster
@@ -38,42 +49,46 @@ terraform validate
 terraform plan
 ```
 
-## Educational examples (IAM)
-
-**Fragile `count`:**
-
-```powershell
-cd C:\Users\felix\terraform-challenge-day10\examples\count-pitfall
-terraform init
-terraform apply
-# Edit user_names in main.tf (remove middle item), terraform plan — see replacements
-terraform destroy
-```
-
-**Safe `for_each`:**
-
-```powershell
-cd C:\Users\felix\terraform-challenge-day10\examples\for-each-iam
-terraform init
-terraform apply
-terraform output user_arns_by_username
-terraform destroy
-```
-
-## Ideas you should be able to explain after this
-
-- **`count.index`** vs **`each.key` / `each.value`**
-- Why **`count` + list order** causes destructive churn when the list changes
-- Why **`for_each` on a set/map** keeps stable resource addresses
-- **`for [...]`** and **`{ for k, v in ... }`** for shaping outputs
-- **`locals`** to avoid repeating ternary logic in many resources
-
-## Requirements
-
-- Terraform `>= 1.0`
-- AWS provider `~> 5.0`
-- AWS credentials configured
+`environment = "production"` drives `t3.small` when `instance_type` is left empty; dev stays on `t3.micro`.
 
 ---
 
-**Public repo:** create/push with GitHub CLI (see instructions your instructor sent) — this README is the only long-form doc committed; keep personal learning journals **local** (patterns like `SUBMISSION*.md` are gitignored).
+## IAM scratch stacks (`labs/`)
+
+Small, isolated roots—`terraform destroy` when finished so IAM users don’t linger.
+
+**`count` + ordered list** (`labs/iam-count-list/`):
+
+```powershell
+cd C:\Users\felix\terraform-challenge-day10\labs\iam-count-list
+terraform init
+terraform apply
+```
+
+Remove a middle element from `user_names`, plan again, and watch indices shift—that’s the behaviour I’m documenting in my write-up.
+
+**`for_each` + set / map** (`labs/iam-for-each/`):
+
+```powershell
+cd C:\Users\felix\terraform-challenge-day10\labs\iam-for-each
+terraform init
+terraform apply
+terraform output principal_arns
+terraform destroy
+```
+
+---
+
+## Stack
+
+- Terraform `>= 1.0`
+- AWS provider `~> 5.0`
+- AWS credentials on the machine (env vars or shared config)
+
+---
+
+## Repo
+
+**https://github.com/nahorfelix/terraform-challenge-day10**
+
+Personal notes and submission drafts stay local; anything matching `SUBMISSION*.md` / `LOCAL-*.md` is gitignored by design.

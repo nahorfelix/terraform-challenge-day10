@@ -108,7 +108,6 @@ resource "aws_security_group" "alb" {
   }, var.custom_tags)
 }
 
-# Day 10: repeated rule types collapsed into for_each with stable keys
 resource "aws_security_group_rule" "instance" {
   for_each = local.instance_security_rules
 
@@ -174,7 +173,6 @@ resource "aws_lb_target_group" "asg" {
   }
 }
 
-# Day 10: optional resources via for_each on a map that may be empty
 resource "aws_autoscaling_policy" "scaling" {
   for_each = local.scaling_policies
 

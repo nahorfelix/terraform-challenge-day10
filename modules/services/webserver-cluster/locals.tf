@@ -1,5 +1,3 @@
-# Centralise conditional and derived values (Day 10: locals + conditionals)
-
 locals {
   default_instance_type_by_env = {
     production = "t3.small"
@@ -7,14 +5,12 @@ locals {
     dev        = "t3.micro"
   }
 
-  # Ternary-style sizing: production gets larger instances unless caller overrides.
   effective_instance_type = var.instance_type != "" ? var.instance_type : lookup(
     local.default_instance_type_by_env,
     var.environment,
     "t3.micro"
   )
 
-  # for_each maps use stable keys — removing one rule does not renumber others (unlike count).
   instance_security_rules = {
     from_alb = {
       type                     = "ingress"
@@ -53,7 +49,6 @@ locals {
     }
   }
 
-  # Optional autoscaling: empty map => zero policy resources (cleaner than two count blocks).
   scaling_policies = var.enable_autoscaling ? {
     scale_up = {
       scaling_adjustment = 1

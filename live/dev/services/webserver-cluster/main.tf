@@ -15,9 +15,8 @@ provider "aws" {
 module "webserver_cluster" {
   source = "../../../../modules/services/webserver-cluster"
 
-  cluster_name = "webservers-day10-dev"
+  cluster_name = "felix-ws-dev"
   environment  = "dev"
-  # instance_type left empty => locals pick t3.micro for dev
 
   min_size = 1
   max_size = 4
@@ -27,7 +26,7 @@ module "webserver_cluster" {
 
   custom_tags = {
     Environment = "dev"
-    Challenge   = "day10"
+    ManagedBy   = "terraform"
   }
 }
 

@@ -55,27 +55,25 @@ output "subnet_ids" {
 
 output "effective_instance_type" {
   value       = local.effective_instance_type
-  description = "Instance type after applying environment default and optional override"
+  description = "Resolved EC2 instance type"
 }
 
 output "autoscaling_enabled" {
   value       = var.enable_autoscaling
-  description = "Whether autoscaling policies and alarms were requested"
+  description = "Whether scaling policies were created"
 }
 
-# Day 10: for expression — single map of all SG rule IDs (useful for audits / wiring)
 output "security_group_rule_ids_by_key" {
   value = merge(
     { for k, r in aws_security_group_rule.instance : "instance:${k}" => r.id },
     { for k, r in aws_security_group_rule.alb : "alb:${k}" => r.id }
   )
-  description = "Map of logical rule key to security group rule ID"
+  description = "SG rule id per logical key"
 }
 
-# Day 10: for expression — policy ARNs keyed by stable name (empty if autoscaling off)
 output "autoscaling_policy_arns_by_key" {
   value       = { for k, p in aws_autoscaling_policy.scaling : k => p.arn }
-  description = "Map of scale_up / scale_down to policy ARN when enable_autoscaling is true"
+  description = "Autoscaling policy ARNs when enabled"
 }
 
 output "scale_up_policy_arn" {
